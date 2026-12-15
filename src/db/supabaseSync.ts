@@ -163,14 +163,18 @@ export async function syncWithSupabase(userId: string): Promise<{
 
   for (const local of pendingCards) {
     if (local.deletedAt) {
-      // Remove remote media if photo or voice
-      if (local.type === 'photo' || local.type === 'voice') {
-        const mediaId = (local.payload as PhotoPayload | VoicePayload)?.mediaId;
-        if (mediaId) {
-          await supabase.storage
-            .from(MEDIA_BUCKET)
-            .remove([`${userId}/${mediaId}`]);
-        }
+      // Remove any attached/primary media stored for this card
+      const payloadWithMedia = local.payload as Partial<
+        PhotoPayload & VoicePayload & { attachmentMediaId?: string }
+      >;
+      const mediaIds = [
+        payloadWithMedia?.mediaId,
+        payloadWithMedia?.attachmentMediaId,
+      ].filter((id): id is string => Boolean(id));
+      if (mediaIds.length > 0) {
+        await supabase.storage
+          .from(MEDIA_BUCKET)
+          .remove(mediaIds.map((id) => `${userId}/${id}`));
       }
       const { error } = await supabase
         .from('cards')
@@ -188,7 +192,14 @@ export async function syncWithSupabase(userId: string): Promise<{
       continue;
     }
 
-    if (local.type === 'photo' || local.type === 'voice') {
+    const payloadMedia = local.payload as Partial<
+      PhotoPayload & VoicePayload & { attachmentMediaId?: string }
+    >;
+    if (
+      local.type === 'photo' ||
+      local.type === 'voice' ||
+      Boolean(payloadMedia?.attachmentMediaId)
+    ) {
       await uploadMediaIfNeeded(local.id, userId);
     }
 

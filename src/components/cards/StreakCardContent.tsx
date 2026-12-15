@@ -53,13 +53,13 @@ export function StreakCardContent({
             {payload.emoji || '⚡'}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-black text-[#FAF7EB]">
+            <p className="truncate text-sm font-black text-ui-text">
               {payload.habitName}
             </p>
-            <p className="text-[11px] text-zinc-400">Tap days or log today</p>
+            <p className="text-[11px] text-ui-muted">Tap days or log today</p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-black bg-[#FFDD3E] px-2.5 py-1 shadow-[2px_2px_0px_#000]">
+        <div className="flex shrink-0 items-center gap-1 rounded-full border-2 border-black bg-[#FFDD3E] px-2.5 py-1 shadow-[2px_2px_0px_#000]">
           <Flame className="h-3.5 w-3.5 fill-black text-black" />
           <span className="font-mono text-xs font-black text-black">
             {currentStreak}d
@@ -82,9 +82,9 @@ export function StreakCardContent({
                 st === 'done'
                   ? 'border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
                   : st === 'missed'
-                  ? 'border-black bg-[#FF6B4A] text-black'
-                  : 'border-[#2D2D25] bg-[#0B0B09] text-zinc-500'
-              } ${isToday && !st ? 'border-[#FFDD3E] text-[#FFDD3E]' : ''}`}
+                  ? 'border-black bg-[#FF7849] text-black'
+                  : 'border-ui-border-strong bg-ui-inset text-ui-subtle'
+              } ${isToday && !st ? 'border-[#D9B418] text-ui-text' : ''}`}
             >
               <span className="text-[10px] font-bold">
                 {getShortWeekdayLabel(key)}
@@ -104,10 +104,10 @@ export function StreakCardContent({
           onClick={() =>
             setDayStatus(todayKey, todayStatus === 'done' ? undefined : 'done')
           }
-          className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-black text-xs font-black uppercase tracking-wide transition-all active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none ${
+          className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-black text-xs font-black uppercase tracking-wide transition-all active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none ${
             todayStatus === 'done'
               ? 'bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
-              : 'bg-[#1F1F1A] text-[#FFDD3E] shadow-[2px_2px_0px_#FFDD3E] hover:bg-[#272720]'
+              : 'bg-ui-inset text-ui-text shadow-[2px_2px_0px_#000] hover:bg-ui-elevated'
           }`}
         >
           <CheckCircle2 className="h-4 w-4" />
@@ -123,10 +123,10 @@ export function StreakCardContent({
             )
           }
           aria-label="Mark today missed"
-          className={`flex h-10 items-center justify-center gap-1 rounded-xl border-2 border-black px-3 text-xs font-bold transition-all active:scale-95 ${
+          className={`flex h-10 items-center justify-center gap-1 rounded-full border-2 border-black px-3.5 text-xs font-bold transition-all active:scale-95 ${
             todayStatus === 'missed'
-              ? 'bg-[#FF6B4A] text-black'
-              : 'bg-[#1D1D18] text-zinc-300 hover:bg-[#FF6B4A]/20 hover:text-[#FF8A70]'
+              ? 'bg-[#FF7849] text-black'
+              : 'bg-ui-inset text-ui-muted hover:bg-[#FF7849]/20 hover:text-ui-text'
           }`}
         >
           <XCircle className="h-3.5 w-3.5" />

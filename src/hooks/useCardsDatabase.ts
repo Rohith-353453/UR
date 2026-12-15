@@ -46,6 +46,12 @@ export interface UseCardsDatabaseReturn {
   syncState: SyncState;
   syncNow: () => Promise<void>;
   addCard: (card: AnyWallCard, mediaBlob?: Blob) => Promise<void>;
+  attachMediaToCard: (
+    cardId: string,
+    mediaId: string,
+    blob: Blob
+  ) => Promise<void>;
+  removeMediaBlob: (mediaId: string) => Promise<void>;
   addManyCards: (cards: AnyWallCard[]) => Promise<void>;
   updateCard: (
     id: string,
@@ -237,14 +243,22 @@ export function useCardsDatabase({
       };
 
       await db.transaction('rw', db.cards, db.media, async () => {
-        if (mediaBlob && (finalCard.type === 'photo' || finalCard.type === 'voice')) {
-          await saveMediaBlob(
-            finalCard.payload.mediaId,
-            finalCard.id,
-            mediaBlob,
-            key,
-            finalCard.isEncrypted
-          );
+        if (mediaBlob) {
+          const payloadAny = finalCard.payload as {
+            mediaId?: string;
+            attachmentMediaId?: string;
+          };
+          const targetMediaId =
+            payloadAny.mediaId ?? payloadAny.attachmentMediaId;
+          if (targetMediaId) {
+            await saveMediaBlob(
+              targetMediaId,
+              finalCard.id,
+              mediaBlob,
+              key,
+              finalCard.isEncrypted
+            );
+          }
         }
         const record = await serializeCardForStorage(finalCard, key);
         await db.cards.put(record);
@@ -252,6 +266,21 @@ export function useCardsDatabase({
     },
     [vaultSettings.autoEncryptNewCards, vaultSettings.isConfigured, userId]
   );
+
+  const attachMediaToCard = useCallback(
+    async (cardId: string, mediaId: string, blob: Blob) => {
+      const key = vaultKeyRef.current;
+      const existing = await db.cards.get(cardId);
+      const isEncrypted = Boolean(existing?.isEncrypted && key !== null);
+      await saveMediaBlob(mediaId, cardId, blob, key, isEncrypted);
+    },
+    []
+  );
+
+  const removeMediaBlob = useCallback(async (mediaId: string) => {
+    if (!mediaId) return;
+    await db.media.delete(mediaId);
+  }, []);
 
   const addManyCards = useCallback(
     async (newCards: AnyWallCard[]) => {
@@ -500,11 +529,15 @@ export function useCardsDatabase({
 
       // Lazy-fetch media from Supabase Storage if synced from another device
       if (userId && isOnline && isSupabaseConfigured) {
-        const ownerCard = cards.find(
-          (c) =>
-            (c.type === 'photo' || c.type === 'voice') &&
-            c.payload.mediaId === mediaId
-        );
+        const ownerCard = cards.find((c) => {
+          if (c.type === 'photo' || c.type === 'voice') {
+            return c.payload.mediaId === mediaId;
+          }
+          if (c.type === 'note' || c.type === 'research') {
+            return c.payload.attachmentMediaId === mediaId;
+          }
+          return false;
+        });
         if (ownerCard) {
           await downloadRemoteMediaIfMissing(mediaId, ownerCard.id, userId);
           return loadMediaBlob(mediaId, vaultKeyRef.current);
@@ -601,6 +634,8 @@ export function useCardsDatabase({
     syncState,
     syncNow,
     addCard,
+    attachMediaToCard,
+    removeMediaBlob,
     addManyCards,
     updateCard,
     moveCard,

@@ -21,18 +21,18 @@ export function LockedCardContent({
 }: LockedCardContentProps) {
   return (
     <div
-      className="flex h-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-[#FFDD3E]/35 bg-[#0B0B09] p-4 text-center"
+      className="flex h-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-ui-border-strong bg-ui-inset p-4 text-center"
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]">
         <Lock className="h-5 w-5" />
       </div>
       <div>
-        <p className="text-xs font-black uppercase tracking-wide text-[#FAF7EB]">
+        <p className="text-xs font-black uppercase tracking-wide text-ui-text">
           {TYPE_LABELS[type]}
         </p>
-        <p className="mt-0.5 flex items-center justify-center gap-1 text-[11px] text-[#FDD34D]">
-          <ShieldCheck className="h-3 w-3" />
+        <p className="mt-0.5 flex items-center justify-center gap-1 text-[11px] text-ui-muted">
+          <ShieldCheck className="h-3 w-3 text-[#D9B418]" />
           AES-256 encrypted locally
         </p>
       </div>

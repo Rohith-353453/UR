@@ -91,7 +91,7 @@ export function VoiceCardContent({
       )}
 
       {/* Playback controls + waveform */}
-      <div className="flex items-center gap-3 rounded-xl border-2 border-black bg-[#0B0B09] p-2.5">
+      <div className="flex items-center gap-3 rounded-xl border border-ui-border-strong bg-ui-inset p-2.5">
         <button
           type="button"
           disabled={isLoading || !audioUrl}
@@ -117,10 +117,10 @@ export function VoiceCardContent({
                   key={idx}
                   className={`flex-1 rounded-sm transition-all duration-150 ${
                     filled
-                      ? 'bg-[#FFDD3E]'
+                      ? 'bg-[#D9B418]'
                       : isPlaying
-                      ? 'animate-pulse bg-[#FDD34D]/60'
-                      : 'bg-[#2D2D25]'
+                      ? 'animate-pulse bg-[#FFDD3E]/65'
+                      : 'bg-ui-border-strong'
                   }`}
                   style={{ height: `${Math.round(height * 100)}%` }}
                 />
@@ -128,8 +128,8 @@ export function VoiceCardContent({
             })}
           </div>
 
-          <div className="flex items-center justify-between font-mono text-[11px] font-bold text-zinc-400">
-            <span className="text-[#FFDD3E]">{formatDuration(currentTime)}</span>
+          <div className="flex items-center justify-between font-mono text-[11px] font-bold text-ui-muted">
+            <span className="text-ui-text">{formatDuration(currentTime)}</span>
             <span>{formatDuration(duration)}</span>
           </div>
         </div>
@@ -139,10 +139,10 @@ export function VoiceCardContent({
       <button
         type="button"
         onClick={onOpenDetail}
-        className="flex items-center justify-between gap-2 rounded-lg px-1 text-left text-xs text-zinc-400 hover:text-[#FFDD3E]"
+        className="flex items-center justify-between gap-2 rounded-lg px-1 text-left text-xs text-ui-muted hover:text-ui-text"
       >
         <span className="flex min-w-0 items-center gap-1.5 truncate">
-          <Mic className="h-3.5 w-3.5 shrink-0 text-[#FFDD3E]" />
+          <Mic className="h-3.5 w-3.5 shrink-0 text-[#D9B418]" />
           <span className="truncate">
             {payload.transcript || 'Tap to add transcript or note...'}
           </span>

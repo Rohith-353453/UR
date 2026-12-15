@@ -74,7 +74,7 @@ export function VoiceRecorderSheet({
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
         onClick={(e) => e.stopPropagation()}
-        className="pb-safe w-full max-w-md rounded-t-3xl border-2 border-[#FFDD3E] bg-[#12120F] p-5 shadow-[6px_6px_0px_#000] sm:rounded-3xl"
+        className="pb-safe w-full max-w-md rounded-t-3xl border border-ui-border-strong bg-ui-card p-5 shadow-[6px_6px_0px_#000] sm:rounded-3xl"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export function VoiceRecorderSheet({
                   : 'bg-[#FFDD3E]'
               }`}
             />
-            <h2 className="text-base font-black uppercase tracking-tight text-[#FFDD3E]">
+            <h2 className="text-base font-black tracking-tight text-ui-text">
               Voice Memo
             </h2>
           </div>
@@ -93,16 +93,16 @@ export function VoiceRecorderSheet({
             type="button"
             onClick={handleCancel}
             aria-label="Cancel recording"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#2D2D25] bg-[#1B1B16] text-zinc-300 hover:border-[#FFDD3E] hover:text-[#FFDD3E]"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-ui-border bg-ui-inset text-ui-muted hover:text-ui-text"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {error ? (
-          <div className="mt-5 rounded-2xl border-2 border-black bg-[#FF7849]/15 p-4 text-center">
+          <div className="mt-5 rounded-2xl border border-ui-border bg-[#FF7849]/15 p-4 text-center">
             <AlertTriangle className="mx-auto h-7 w-7 text-[#FF7849]" />
-            <p className="mt-2 text-xs leading-relaxed text-[#FAF7EB]">
+            <p className="mt-2 text-xs leading-relaxed text-ui-text">
               {error}
             </p>
             <button
@@ -117,11 +117,11 @@ export function VoiceRecorderSheet({
         ) : (
           <div className="mt-4 space-y-4">
             {/* Live Audio Waveform Visualizer */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-black bg-[#0B0B09] px-4 py-6">
-              <div className="font-mono text-3xl font-black tracking-wider text-[#FFDD3E]">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-ui-border-strong bg-ui-inset px-4 py-6">
+              <div className="font-mono text-3xl font-black tracking-wider text-ui-text">
                 {formatDuration(durationSec)}
               </div>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-ui-muted">
                 {status === 'requesting'
                   ? 'Requesting microphone...'
                   : status === 'paused'
@@ -133,7 +133,7 @@ export function VoiceRecorderSheet({
                 {levels.map((lvl, idx) => (
                   <span
                     key={idx}
-                    className="w-2 rounded-sm bg-[#FFDD3E] transition-all duration-75"
+                    className="w-2 rounded-sm bg-[#D9B418] transition-all duration-75"
                     style={{ height: `${Math.round(lvl * 100)}%` }}
                   />
                 ))}
@@ -145,14 +145,14 @@ export function VoiceRecorderSheet({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Memo title (optional)"
-              className="h-10 w-full rounded-xl border-2 border-[#2D2D25] bg-[#0B0B09] px-3.5 text-xs text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+              className="h-10 w-full rounded-xl border border-ui-border-strong bg-ui-inset px-3.5 text-xs text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
             />
             <input
               type="text"
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
               placeholder="Quick context note (e.g., Lecture summary)"
-              className="h-10 w-full rounded-xl border-2 border-[#2D2D25] bg-[#0B0B09] px-3.5 text-xs text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+              className="h-10 w-full rounded-xl border border-ui-border-strong bg-ui-inset px-3.5 text-xs text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
             />
 
             {/* Controls */}
@@ -163,7 +163,7 @@ export function VoiceRecorderSheet({
                   onClick={
                     status === 'recording' ? pauseRecording : resumeRecording
                   }
-                  className="flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-[#2D2D25] bg-[#0B0B09] px-4 text-xs font-bold text-[#FAF7EB] hover:border-[#FFDD3E]"
+                  className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-ui-border-strong bg-ui-inset px-4 text-xs font-bold text-ui-text hover:border-black"
                 >
                   {status === 'recording' ? (
                     <>

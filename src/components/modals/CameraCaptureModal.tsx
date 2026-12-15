@@ -179,10 +179,11 @@ export function CameraCaptureModal({
           <button
             type="button"
             onClick={() => fallbackInputRef.current?.click()}
-            className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#2D2D25] bg-[#151512] text-[#FFDD3E] hover:border-[#FFDD3E]"
-            title="Import from Gallery"
+            className="flex h-12 flex-col items-center justify-center rounded-xl border-2 border-[#2D2D25] bg-[#151512] px-3 text-[#FFDD3E] hover:border-[#FFDD3E]"
+            title="Attach photo from storage"
           >
-            <ImagePlus className="h-5 w-5" />
+            <ImagePlus className="h-4 w-4" />
+            <span className="mt-0.5 text-[9px] font-bold">Storage</span>
           </button>
 
           {/* One-Tap Shutter */}
@@ -207,7 +208,6 @@ export function CameraCaptureModal({
           ref={fallbackInputRef}
           type="file"
           accept="image/*"
-          capture="environment"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];

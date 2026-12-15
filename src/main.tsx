@@ -4,10 +4,19 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import './index.css';
 
-// Register Service Worker for offline PWA caching and Add to Home Screen
-registerSW({
-  immediate: true,
-});
+if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+  // Prevent stale dev Service Worker from caching old CSS/JS on localhost
+  void navigator.serviceWorker.getRegistrations().then((registrations) => {
+    for (const registration of registrations) {
+      void registration.unregister();
+    }
+  });
+} else {
+  // Register Service Worker in production builds for offline PWA caching
+  registerSW({
+    immediate: true,
+  });
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

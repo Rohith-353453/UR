@@ -6,13 +6,14 @@ import {
   CloudOff,
   LogOut,
   Mail,
-  RefreshCw,
   ShieldCheck,
   User as UserIcon,
   X,
 } from 'lucide-react';
 import type { AuthUser, SyncState } from '../../types/card';
 import { formatRelativeTime } from '../../utils/dateUtils';
+import { GlassPillTabs } from '../common/GlassPillTabs';
+import { GlassActionButton } from '../liquid-glass';
 
 interface AccountModalProps {
   user: AuthUser | null;
@@ -114,10 +115,10 @@ export function AccountModal({
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
         onClick={(e) => e.stopPropagation()}
-        className="pb-safe flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[#2D2D25] bg-[#12120F] shadow-[6px_6px_0px_#000] sm:rounded-3xl"
+        className="pb-safe flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-ui-border-strong bg-ui-card shadow-[6px_6px_0px_#000] sm:rounded-3xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#22221B] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-ui-border px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 overflow-hidden rounded-lg border border-black bg-[#FFDD3E]">
               <img
@@ -126,7 +127,7 @@ export function AccountModal({
                 className="h-full w-full object-cover"
               />
             </div>
-            <h2 className="text-base font-black tracking-tight text-[#FAF7EB]">
+            <h2 className="text-base font-black tracking-tight text-ui-text">
               {user ? 'Your Account' : 'Sign In & Cloud Sync'}
             </h2>
           </div>
@@ -134,7 +135,7 @@ export function AccountModal({
             type="button"
             onClick={onClose}
             aria-label="Close account modal"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#2B2B22] bg-[#181813] text-zinc-400 hover:text-[#FFDD3E]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-ui-border bg-ui-inset text-ui-muted hover:text-ui-text"
           >
             <X className="h-4 w-4" />
           </button>
@@ -144,7 +145,7 @@ export function AccountModal({
           {user ? (
             <>
               {/* Profile Card */}
-              <div className="flex items-center gap-3.5 rounded-2xl border border-[#2A2A22] bg-[#161612] p-4">
+              <div className="flex items-center gap-3.5 rounded-2xl border border-ui-border bg-ui-inset p-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-black bg-[#FFDD3E] text-base font-black text-black">
                   {user.avatarUrl ? (
                     <img
@@ -158,26 +159,26 @@ export function AccountModal({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-black text-[#FAF7EB]">
+                  <p className="truncate text-sm font-black text-ui-text">
                     {user.displayName}
                   </p>
-                  <p className="truncate text-xs text-zinc-400">
+                  <p className="truncate text-xs text-ui-muted">
                     {user.email ?? 'Authenticated User'}
                   </p>
-                  <span className="mt-1 inline-block rounded-md bg-[#22221B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FDD34D]">
+                  <span className="mt-1 inline-block rounded-md border border-ui-border-strong bg-ui-card px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ui-text">
                     {user.provider === 'google' ? 'Google Account' : 'Email Account'}
                   </span>
                 </div>
               </div>
 
               {/* Sync Status Card */}
-              <div className="rounded-2xl border border-[#2A2A22] bg-[#161612] p-4">
+              <div className="rounded-2xl border border-ui-border bg-ui-inset p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#FAF7EB]">
+                  <div className="flex items-center gap-2 text-xs font-bold text-ui-text">
                     {syncState.status === 'offline' ? (
                       <CloudOff className="h-4 w-4 text-[#FF7849]" />
                     ) : (
-                      <Cloud className="h-4 w-4 text-[#FFDD3E]" />
+                      <Cloud className="h-4 w-4 text-[#D9B418]" />
                     )}
                     <span>
                       {syncState.status === 'syncing'
@@ -189,12 +190,12 @@ export function AccountModal({
                         : 'Cloud Sync Active'}
                     </span>
                   </div>
-                  <span className="font-mono text-[11px] text-zinc-400">
+                  <span className="font-mono text-[11px] text-ui-subtle">
                     {totalCards} cards
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-[11.5px] leading-relaxed text-zinc-400">
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-ui-muted">
                   {syncState.lastSyncedAt
                     ? `Last synced ${formatRelativeTime(syncState.lastSyncedAt)}.`
                     : 'Local IndexedDB stays active offline; changes sync automatically when online.'}
@@ -208,23 +209,23 @@ export function AccountModal({
                   </p>
                 )}
 
-                <button
-                  type="button"
-                  disabled={syncState.status === 'syncing'}
-                  onClick={() => void onSyncNow()}
-                  className="btn-block-yellow mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${
-                      syncState.status === 'syncing' ? 'animate-spin' : ''
-                    }`}
-                  />
-                  {syncState.status === 'syncing' ? 'Syncing...' : 'Sync Now'}
-                </button>
+                <div className="mt-3">
+                  <GlassActionButton
+                    material="tinted"
+                    size="md"
+                    pendingLabel="Syncing"
+                    successLabel="Synced"
+                    resetAfter={1800}
+                    onAction={onSyncNow}
+                    className="w-full justify-center border-2 border-black bg-[#FFDD3E] font-black text-black"
+                  >
+                    Sync Now
+                  </GlassActionButton>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl bg-[#0B0B09] p-3 text-[11px] text-zinc-400 border border-[#22221B]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#FFDD3E]" />
+              <div className="flex items-center gap-2 rounded-xl border border-ui-border bg-ui-inset p-3 text-[11px] text-ui-muted">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#D9B418]" />
                 <span>
                   Encrypted in transit (TLS) and protected at rest via Supabase
                   Row Level Security.
@@ -238,7 +239,7 @@ export function AccountModal({
                   onNotify('Signed out. Local cards remain on this device.', 'info');
                   onClose();
                 }}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#2D2D25] bg-[#161612] text-xs font-bold text-zinc-300 transition hover:border-[#FF7849] hover:text-[#FF7849]"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-ui-border-strong bg-ui-inset text-xs font-bold text-ui-text transition hover:border-[#FF7849] hover:text-[#FF7849]"
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out
@@ -246,16 +247,16 @@ export function AccountModal({
             </>
           ) : (
             <>
-              <div className="rounded-2xl border border-[#282820] bg-[#161612] p-4">
+              <div className="rounded-2xl border border-ui-border bg-ui-inset p-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFDD3E]/15 text-[#FFDD3E]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-black bg-[#FFDD3E] text-black">
                     <UserIcon className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#FAF7EB]">
+                    <p className="text-xs font-bold text-ui-text">
                       Currently in Guest Mode
                     </p>
-                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-zinc-400">
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-ui-muted">
                       Your {totalCards} card{totalCards === 1 ? '' : 's'} are
                       saved locally in IndexedDB. Sign in anytime to back up and
                       sync across devices.
@@ -265,26 +266,26 @@ export function AccountModal({
               </div>
 
               {!isSupabaseConfigured && (
-                <div className="rounded-xl border border-[#FFDD3E]/30 bg-[#FFDD3E]/10 p-3 text-[11.5px] leading-relaxed text-[#FDD34D]">
+                <div className="rounded-xl border border-amber-500/40 bg-[#FFDD3E]/15 p-3 text-[11.5px] leading-relaxed text-ui-text">
                   <strong>Supabase Setup Needed:</strong> Add{' '}
-                  <code className="rounded bg-black/50 px-1 py-0.5">
+                  <code className="rounded bg-black/10 px-1 py-0.5">
                     VITE_SUPABASE_URL
                   </code>{' '}
                   and{' '}
-                  <code className="rounded bg-black/50 px-1 py-0.5">
+                  <code className="rounded bg-black/10 px-1 py-0.5">
                     VITE_SUPABASE_ANON_KEY
                   </code>{' '}
-                  in <code className="rounded bg-black/50 px-1 py-0.5">.env</code>{' '}
+                  in <code className="rounded bg-black/10 px-1 py-0.5">.env</code>{' '}
                   to activate cloud sign-in and sync.
                 </div>
               )}
 
-              {/* Google OAuth Button */}
+              {/* Google OAuth Pill Button */}
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void handleGoogle()}
-                className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border-2 border-black bg-white text-xs font-black text-black shadow-[3px_3px_0px_#000] transition hover:bg-zinc-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+                className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border-2 border-black bg-white text-xs font-black text-black shadow-[3px_3px_0px_#000] transition hover:bg-zinc-100 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -313,37 +314,21 @@ export function AccountModal({
                 <span className="h-px flex-1 bg-[#26261E]" />
               </div>
 
-              {/* Email + Password Tabs */}
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#0B0B09] p-1 border border-[#24241D]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthTab('signin');
-                    setErrorMsg(null);
-                  }}
-                  className={`h-8 rounded-lg text-xs font-bold transition ${
-                    authTab === 'signin'
-                      ? 'bg-[#FFDD3E] text-black'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthTab('signup');
-                    setErrorMsg(null);
-                  }}
-                  className={`h-8 rounded-lg text-xs font-bold transition ${
-                    authTab === 'signup'
-                      ? 'bg-[#FFDD3E] text-black'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  Create Account
-                </button>
-              </div>
+              {/* Email + Password Pill Lens Tabs */}
+              <GlassPillTabs
+                ariaLabel="Authentication mode"
+                fullWidth
+                size="sm"
+                value={authTab}
+                onChange={(next) => {
+                  setAuthTab(next);
+                  setErrorMsg(null);
+                }}
+                options={[
+                  { value: 'signin', label: 'Sign In' },
+                  { value: 'signup', label: 'Create Account' },
+                ]}
+              />
 
               <form onSubmit={handleEmailSubmit} className="space-y-2.5">
                 {authTab === 'signup' && (
@@ -352,7 +337,7 @@ export function AccountModal({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Display name"
-                    className="h-10 w-full rounded-xl border border-[#2B2B22] bg-[#0B0B09] px-3.5 text-xs text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+                    className="h-10 w-full rounded-full border border-ui-border-strong bg-ui-inset px-4 text-xs text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
                   />
                 )}
                 <input
@@ -361,7 +346,7 @@ export function AccountModal({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
                   required
-                  className="h-10 w-full rounded-xl border border-[#2B2B22] bg-[#0B0B09] px-3.5 text-xs text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+                  className="h-10 w-full rounded-full border border-ui-border-strong bg-ui-inset px-4 text-xs text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
                 />
                 <input
                   type="password"
@@ -369,7 +354,7 @@ export function AccountModal({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password (min 6 characters)"
                   required
-                  className="h-10 w-full rounded-xl border border-[#2B2B22] bg-[#0B0B09] px-3.5 text-xs text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+                  className="h-10 w-full rounded-full border border-ui-border-strong bg-ui-inset px-4 text-xs text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
                 />
 
                 {errorMsg && (
@@ -387,7 +372,7 @@ export function AccountModal({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="btn-block-yellow flex h-11 w-full items-center justify-center gap-2 rounded-xl text-xs disabled:opacity-50"
+                  className="btn-block-yellow flex h-11 w-full items-center justify-center gap-2 rounded-full text-xs disabled:opacity-50"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   {busy

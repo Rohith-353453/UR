@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ResearchSource } from '../../types/card';
 import { parsePastedContent } from '../../utils/cardDefaults';
+import { GlassPillTabs } from '../common/GlassPillTabs';
 
 interface PasteImportModalProps {
   initialText?: string;
@@ -87,12 +88,12 @@ export function PasteImportModal({
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
         onClick={(e) => e.stopPropagation()}
-        className="pb-safe w-full max-w-lg rounded-t-3xl border-2 border-[#FFDD3E] bg-[#12120F] p-5 shadow-[6px_6px_0px_#000] sm:rounded-3xl"
+        className="pb-safe w-full max-w-lg rounded-t-3xl border border-ui-border-strong bg-ui-card p-5 shadow-[6px_6px_0px_#000] sm:rounded-3xl"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ClipboardPaste className="h-[18px] w-[18px] text-[#FFDD3E]" />
-            <h2 className="text-base font-black uppercase tracking-tight text-[#FFDD3E]">
+            <ClipboardPaste className="h-[18px] w-[18px] text-[#D9B418]" />
+            <h2 className="text-base font-black tracking-tight text-ui-text">
               Import Clipboard / Share
             </h2>
           </div>
@@ -100,7 +101,7 @@ export function PasteImportModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#2D2D25] bg-[#1B1B16] text-zinc-300 hover:border-[#FFDD3E] hover:text-[#FFDD3E]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-ui-border bg-ui-inset text-ui-muted hover:text-ui-text"
           >
             <X className="h-4 w-4" />
           </button>
@@ -113,7 +114,7 @@ export function PasteImportModal({
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             placeholder="Paste text or links copied from ChatGPT, Gemini, Chrome, or Notes..."
-            className="w-full rounded-xl border-2 border-[#2D2D25] bg-[#0B0B09] p-3.5 text-xs leading-relaxed text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+            className="w-full rounded-xl border border-ui-border-strong bg-ui-inset p-3.5 text-xs leading-relaxed text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
           />
 
           <input
@@ -121,48 +122,34 @@ export function PasteImportModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Card title (auto-detected from first line)"
-            className="h-10 w-full rounded-xl border-2 border-[#2D2D25] bg-[#0B0B09] px-3.5 text-xs text-[#FAF7EB] placeholder-zinc-500 outline-none focus:border-[#FFDD3E]"
+            className="h-10 w-full rounded-xl border border-ui-border-strong bg-ui-inset px-3.5 text-xs text-ui-text placeholder:text-ui-subtle outline-none focus:border-[#FFDD3E]"
           />
 
-          {/* Card Type Switcher */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border-2 border-[#2D2D25] bg-[#0B0B09] p-1">
-            <button
-              type="button"
-              onClick={() => setTargetType('research')}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-black ${
-                targetType === 'research'
-                  ? 'border border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
-                  : 'text-zinc-400'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Research
-            </button>
-            <button
-              type="button"
-              onClick={() => setTargetType('checklist')}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-black ${
-                targetType === 'checklist'
-                  ? 'border border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
-                  : 'text-zinc-400'
-              }`}
-            >
-              <CheckSquare className="h-3.5 w-3.5" />
-              Checklist
-            </button>
-            <button
-              type="button"
-              onClick={() => setTargetType('note')}
-              className={`flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-black ${
-                targetType === 'note'
-                  ? 'border border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
-                  : 'text-zinc-400'
-              }`}
-            >
-              <StickyNote className="h-3.5 w-3.5" />
-              Note
-            </button>
-          </div>
+          {/* Pill Lens Type Switcher */}
+          <GlassPillTabs
+            ariaLabel="Import card type"
+            fullWidth
+            size="sm"
+            value={targetType}
+            onChange={setTargetType}
+            options={[
+              {
+                value: 'research',
+                label: 'Research',
+                icon: <BookOpen className="h-3.5 w-3.5" />,
+              },
+              {
+                value: 'checklist',
+                label: 'Checklist',
+                icon: <CheckSquare className="h-3.5 w-3.5" />,
+              },
+              {
+                value: 'note',
+                label: 'Note',
+                icon: <StickyNote className="h-3.5 w-3.5" />,
+              },
+            ]}
+          />
 
           {targetType === 'research' && (
             <div className="flex flex-wrap gap-1.5">
@@ -171,10 +158,10 @@ export function PasteImportModal({
                   key={s}
                   type="button"
                   onClick={() => setSource(s)}
-                  className={`rounded-lg border-2 px-2.5 py-1 text-[11px] font-bold ${
+                  className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
                     source === s
-                      ? 'border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
-                      : 'border-[#2D2D25] bg-[#0B0B09] text-zinc-400'
+                      ? 'border-black bg-[#FFDD3E] text-black'
+                      : 'border-ui-border-strong bg-ui-inset text-ui-muted'
                   }`}
                 >
                   {s}
@@ -187,10 +174,10 @@ export function PasteImportModal({
             <button
               type="button"
               onClick={() => setIsPinned((p) => !p)}
-              className={`flex h-10 items-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold ${
+              className={`flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-bold ${
                 isPinned
-                  ? 'border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000]'
-                  : 'border-[#2D2D25] bg-[#0B0B09] text-zinc-400'
+                  ? 'border-black bg-[#FFDD3E] text-black'
+                  : 'border-ui-border-strong bg-ui-inset text-ui-muted'
               }`}
             >
               <Pin className={`h-3.5 w-3.5 ${isPinned ? 'fill-current' : ''}`} />
@@ -200,7 +187,7 @@ export function PasteImportModal({
             <button
               type="submit"
               disabled={!rawText.trim()}
-              className="btn-block-yellow h-11 flex-1 rounded-xl text-xs uppercase tracking-wide disabled:opacity-40"
+              className="btn-block-yellow h-11 flex-1 rounded-full text-xs uppercase tracking-wide disabled:opacity-40"
             >
               Pin to Wall
             </button>

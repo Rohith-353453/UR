@@ -2,6 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ui-bg: #0b0b09;
+  --ui-top: #0b0b09;
+  --ui-card: #141411;
+  --ui-header: #1a1a15;
+  --ui-inset: #0e0e0b;
+  --ui-footer: #11110e;
+  --ui-elevated: #22221c;
+  --ui-border: #282820;
+  --ui-border-strong: #36362b;
+  --ui-text: #faf7eb;
+  --ui-muted: #b4b2a6;
+  --ui-subtle: #7e7c72;
+}
+
+:root[data-ui-theme='light'] {
+  --ui-bg: #f6f4ec;
+  --ui-top: #ffffff;
+  --ui-card: #ffffff;
+  --ui-header: #faf8f2;
+  --ui-inset: #f2efe5;
+  --ui-footer: #faf8f2;
+  --ui-elevated: #e8e4d7;
+  --ui-border: #dfdace;
+  --ui-border-strong: #c9c3b2;
+  --ui-text: #11110e;
+  --ui-muted: #525149;
+  --ui-subtle: #78766c;
+}
+
 @layer base {
   html,
   body,
@@ -10,11 +40,86 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #0b0b09;
-    color: #faf7eb;
+    background-color: var(--ui-bg);
+    color: var(--ui-text);
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
   }
+
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    background-color: var(--ui-inset);
+    color: var(--ui-text);
+  }
+}
+
+/* Explicit solid semantic classes (HMR-safe even without tailwind.config reload) */
+@layer utilities {
+  .bg-ui-bg {
+    background-color: var(--ui-bg);
+  }
+  .bg-ui-top {
+    background-color: var(--ui-top);
+  }
+  .bg-ui-card {
+    background-color: var(--ui-card);
+  }
+  .bg-ui-header {
+    background-color: var(--ui-header);
+  }
+  .bg-ui-inset {
+    background-color: var(--ui-inset);
+  }
+  .bg-ui-footer {
+    background-color: var(--ui-footer);
+  }
+  .bg-ui-elevated {
+    background-color: var(--ui-elevated);
+  }
+  .border-ui-border {
+    border-color: var(--ui-border);
+  }
+  .border-ui-border-strong {
+    border-color: var(--ui-border-strong);
+  }
+  .text-ui-text {
+    color: var(--ui-text);
+  }
+  .text-ui-muted {
+    color: var(--ui-muted);
+  }
+  .text-ui-subtle {
+    color: var(--ui-subtle);
+  }
+  .hover\:bg-ui-inset:hover {
+    background-color: var(--ui-inset);
+  }
+  .hover\:bg-ui-elevated:hover {
+    background-color: var(--ui-elevated);
+  }
+  .hover\:text-ui-text:hover {
+    color: var(--ui-text);
+  }
+  .hover\:border-ui-border:hover {
+    border-color: var(--ui-border);
+  }
+  .hover\:border-ui-border-strong:hover {
+    border-color: var(--ui-border-strong);
+  }
+  .placeholder\:text-ui-subtle::placeholder {
+    color: var(--ui-subtle);
+  }
+}
+
+/* Liquid GlassLens highlight & traveling label states (Tailwind v3 compatible) */
+[data-glass-moving] [data-glass-highlight],
+[data-glass-moving] [data-glass-slide='disc'] {
+  opacity: 0 !important;
+}
+
+[data-glass-traveling] [data-glass-tab-selected='true'] {
+  color: var(--ui-muted) !important;
 }
 
 /* Dark Ink Corkboard with subtle Solar Yellow dot matrix */
@@ -34,6 +139,16 @@
     radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
     radial-gradient(rgba(0, 0, 0, 0.22) 1.3px, transparent 1.3px);
   background-size: 100% 100%, 24px 24px;
+}
+
+/* Clean Paper White Corkboard with subtle graphite dots & warm solar accent */
+.corkboard-light {
+  background-color: #f7f5ee;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(255, 221, 62, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 85% 80%, rgba(253, 211, 77, 0.14) 0%, transparent 36%),
+    radial-gradient(rgba(17, 17, 14, 0.14) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
 }
 
 /* Tactile 3D button press helper */
@@ -56,12 +171,12 @@
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 221, 62, 0.25);
+  background: rgba(128, 124, 108, 0.35);
   border-radius: 9999px;
 }
 
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 221, 62, 0.5);
+  background: rgba(255, 221, 62, 0.7);
 }
 
 /* Android / OriginOS safe-area helpers */

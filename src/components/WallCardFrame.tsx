@@ -16,7 +16,9 @@ import {
   Unlock,
 } from 'lucide-react';
 import type { AnyWallCard, CardColor, CardType } from '../types/card';
+import { CARD_DIMENSIONS } from '../utils/cardDefaults';
 import { formatRelativeTime } from '../utils/dateUtils';
+import { computeAdaptiveImageCardHeight } from '../utils/mediaUtils';
 import { ChecklistCardContent } from './cards/ChecklistCardContent';
 import { LockedCardContent } from './cards/LockedCardContent';
 import { NoteCardContent } from './cards/NoteCardContent';
@@ -25,7 +27,7 @@ import { ResearchCardContent } from './cards/ResearchCardContent';
 import { StreakCardContent } from './cards/StreakCardContent';
 import { VoiceCardContent } from './cards/VoiceCardContent';
 
-export type WallThemeMode = 'dark' | 'solar';
+export type WallThemeMode = 'dark' | 'light' | 'solar';
 
 interface WallCardFrameProps {
   card: AnyWallCard;
@@ -98,6 +100,39 @@ export function WallCardFrame({
   const [size, setSize] = useState({ width: card.width, height: card.height });
   const [isResizing, setIsResizing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const autoSizedRef = useRef(false);
+
+  const handleImageLoaded = (naturalWidth: number, naturalHeight: number) => {
+    if (autoSizedRef.current || isResizing || naturalWidth <= 0 || naturalHeight <= 0) {
+      return;
+    }
+    autoSizedRef.current = true;
+    const defaultH = CARD_DIMENSIONS[card.type].height;
+    if (card.height !== defaultH) return;
+
+    let extraChrome = 96;
+    if (card.type === 'photo') {
+      extraChrome = card.payload.caption ? 104 : 82;
+    } else if (card.type === 'note') {
+      extraChrome = card.payload.content ? 175 : 120;
+    } else if (card.type === 'research') {
+      extraChrome = 230;
+    }
+
+    const idealHeight = computeAdaptiveImageCardHeight(
+      card.width,
+      naturalWidth,
+      naturalHeight,
+      extraChrome,
+      190,
+      560
+    );
+
+    if (Math.abs(idealHeight - card.height) >= 16) {
+      setSize((prev) => ({ ...prev, height: idealHeight }));
+      onResize(card.id, card.width, idealHeight);
+    }
+  };
 
   useEffect(() => {
     if (!isDraggingRef.current) {
@@ -181,12 +216,18 @@ export function WallCardFrame({
   const frameClass =
     wallTheme === 'solar'
       ? 'border-2 border-black shadow-[5px_5px_0px_#000000]'
+      : wallTheme === 'light'
+      ? card.isPinned
+        ? 'border-2 border-black shadow-[4px_4px_0px_#000000]'
+        : 'border border-[#D5D1C3] shadow-[3px_3px_0px_rgba(0,0,0,0.08)] hover:border-black'
       : card.isPinned
       ? 'border-2 border-[#FFDD3E] shadow-[4px_4px_0px_#FFDD3E]'
       : 'border border-[#2A2A22] shadow-[4px_4px_0px_#000000] hover:border-[#3E3E32]';
 
   const actionBtnClass = isPinnedHeader
     ? 'text-black/70 hover:bg-black/15 hover:text-black'
+    : wallTheme === 'light'
+    ? 'text-zinc-500 hover:bg-black/5 hover:text-black'
     : 'text-zinc-500 hover:bg-white/5 hover:text-[#FFDD3E]';
 
   return (
@@ -210,7 +251,7 @@ export function WallCardFrame({
         height: size.height,
         zIndex: card.zIndex,
       }}
-      className={`group absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl bg-[#141411] transition-colors ${frameClass}`}
+      className={`group absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl bg-ui-card transition-colors ${frameClass}`}
     >
       {/* Draggable Card Header */}
       <header
@@ -224,13 +265,13 @@ export function WallCardFrame({
         className={`flex items-center justify-between gap-2 px-3.5 py-2.5 select-none ${
           isPinnedHeader
             ? 'border-b-2 border-black bg-[#FFDD3E]'
-            : 'border-b border-[#22221B] bg-[#191915]'
+            : 'border-b border-ui-border bg-ui-header'
         } ${card.isPositionLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}`}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <GripHorizontal
             className={`h-3.5 w-3.5 shrink-0 ${
-              isPinnedHeader ? 'text-black/50' : 'text-zinc-600'
+              isPinnedHeader ? 'text-black/50' : 'text-ui-subtle'
             }`}
           />
           {!isPinnedHeader && (
@@ -240,10 +281,10 @@ export function WallCardFrame({
               }`}
             />
           )}
-          <CardTypeIcon type={card.type} darkText={isPinnedHeader} />
+          <CardTypeIcon type={card.type} darkText={isPinnedHeader || wallTheme === 'light'} />
           <h3
             className={`truncate text-xs font-extrabold tracking-tight ${
-              isPinnedHeader ? 'text-black' : 'text-[#FAF7EB]'
+              isPinnedHeader ? 'text-black' : 'text-ui-text'
             }`}
           >
             {card.title}
@@ -355,7 +396,9 @@ export function WallCardFrame({
         ) : card.type === 'note' ? (
           <NoteCardContent
             payload={card.payload}
+            loadMedia={loadMedia}
             onOpenDetail={() => onOpenDetail(card)}
+            onImageLoaded={handleImageLoaded}
           />
         ) : card.type === 'checklist' ? (
           <ChecklistCardContent
@@ -372,6 +415,7 @@ export function WallCardFrame({
             payload={card.payload}
             loadMedia={loadMedia}
             onOpenDetail={() => onOpenDetail(card)}
+            onImageLoaded={handleImageLoaded}
           />
         ) : card.type === 'voice' ? (
           <VoiceCardContent
@@ -382,15 +426,17 @@ export function WallCardFrame({
         ) : (
           <ResearchCardContent
             payload={card.payload}
+            loadMedia={loadMedia}
             onOpenDetail={() => onOpenDetail(card)}
+            onImageLoaded={handleImageLoaded}
           />
         )}
       </div>
 
       {/* Subtle Footer + Corner Resize Grip */}
-      <div className="flex items-center justify-between border-t border-[#20201A] bg-[#11110E] px-3.5 py-1.5 font-mono text-[10px] text-zinc-500">
+      <div className="flex items-center justify-between border-t border-ui-border bg-ui-footer px-3.5 py-1.5 font-mono text-[10px] text-ui-subtle">
         <span>{formatRelativeTime(card.updatedAt)}</span>
-        <span className="pr-5 text-zinc-400">
+        <span className="pr-5 text-ui-muted">
           {card.isEncrypted ? 'AES-256' : card.syncStatus === 'synced' ? 'Synced' : 'Local'}
         </span>
       </div>

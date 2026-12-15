@@ -49,6 +49,9 @@ export interface AuthUser {
 export interface NotePayload {
   content: string;
   tag?: string;
+  attachmentMediaId?: string;
+  attachmentMimeType?: string;
+  attachmentName?: string;
 }
 
 export interface ChecklistItem {
@@ -88,6 +91,9 @@ export interface ResearchPayload {
   body: string;
   highlights: string[];
   sourceUrl?: string;
+  attachmentMediaId?: string;
+  attachmentMimeType?: string;
+  attachmentName?: string;
 }
 
 export type CardPayloadMap = {

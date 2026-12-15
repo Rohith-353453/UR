@@ -37,7 +37,11 @@ import {
   createId,
   findNextCardPosition,
 } from './utils/cardDefaults';
-import { compressImageToBlob } from './utils/mediaUtils';
+import {
+  compressImageToBlob,
+  computeAdaptiveImageCardHeight,
+  getImageDimensions,
+} from './utils/mediaUtils';
 
 type ActiveModal =
   | null
@@ -79,6 +83,8 @@ export default function App() {
     syncState,
     syncNow,
     addCard,
+    attachMediaToCard,
+    removeMediaBlob,
     addManyCards,
     updateCard,
     moveCard,
@@ -108,11 +114,31 @@ export default function App() {
   const [wallTheme, setWallTheme] = useState<WallThemeMode>(() => {
     try {
       const saved = localStorage.getItem('myspace_wall_theme');
-      return saved === 'solar' ? 'solar' : 'dark';
+      if (saved === 'solar' || saved === 'light' || saved === 'dark') {
+        return saved;
+      }
+      return 'dark';
     } catch {
       return 'dark';
     }
   });
+
+  useEffect(() => {
+    document.documentElement.dataset.uiTheme =
+      wallTheme === 'light' ? 'light' : 'dark';
+    document.documentElement.classList.toggle('dark', wallTheme !== 'light');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        wallTheme === 'light'
+          ? '#FFFFFF'
+          : wallTheme === 'solar'
+          ? '#FFDD3E'
+          : '#0B0B09'
+      );
+    }
+  }, [wallTheme]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<CardType | 'all'>('all');
   const [snapToGrid, setSnapToGrid] = useState(true);
@@ -171,11 +197,26 @@ export default function App() {
     ) => {
       const mediaId = createId('photo_media');
       const pos = getNextPosition('photo');
+      const defaultWidth = CARD_DIMENSIONS.photo.width;
+      const dims = await getImageDimensions(blob);
+      const adaptedHeight = dims
+        ? computeAdaptiveImageCardHeight(
+            defaultWidth,
+            dims.width,
+            dims.height,
+            caption ? 104 : 82,
+            190,
+            540
+          )
+        : CARD_DIMENSIONS.photo.height;
+
       const card = createCardObject({
         type: 'photo',
         title: caption || 'Photo Memory',
         x: pos.x,
         y: pos.y,
+        width: defaultWidth,
+        height: adaptedHeight,
         zIndex: maxZIndex + 1,
         isPinned: true,
         payload: {
@@ -272,21 +313,69 @@ export default function App() {
   };
 
   const handleCreateCard = async (draft: CreateCardDraft) => {
-    const pos = getNextPosition(draft.type);
+    if (draft.type === 'media' && draft.attachedMedia) {
+      if (draft.attachedMedia.kind === 'image') {
+        await handleSavePhotoBlob(
+          draft.attachedMedia.blob,
+          draft.noteContent || draft.title,
+          'gallery'
+        );
+      } else {
+        await handleSaveVoiceRecording(
+          {
+            blob: draft.attachedMedia.blob,
+            durationSec: draft.attachedMedia.durationSec ?? 0,
+            mimeType: draft.attachedMedia.mimeType,
+          },
+          draft.title,
+          draft.noteContent || 'Attached audio from storage'
+        );
+      }
+      setActiveModal(null);
+      setViewMode('wall');
+      return;
+    }
+
+    const pos = getNextPosition(
+      draft.type === 'media' ? 'photo' : draft.type
+    );
     let card: AnyWallCard;
+    let attachmentBlob: Blob | undefined;
 
     if (draft.type === 'note') {
+      const attachmentMediaId = draft.attachedMedia
+        ? createId('att')
+        : undefined;
+      attachmentBlob = draft.attachedMedia?.blob;
+      const dims =
+        attachmentBlob && draft.attachedMedia?.kind === 'image'
+          ? await getImageDimensions(attachmentBlob)
+          : null;
+      const adaptedHeight = dims
+        ? computeAdaptiveImageCardHeight(
+            CARD_DIMENSIONS.note.width,
+            dims.width,
+            dims.height,
+            draft.noteContent ? 175 : 120,
+            228,
+            560
+          )
+        : CARD_DIMENSIONS.note.height;
       card = createCardObject({
         type: 'note',
         title: draft.title,
         x: pos.x,
         y: pos.y,
+        height: adaptedHeight,
         zIndex: maxZIndex + 1,
         color: draft.color,
         isPinned: draft.isPinned,
         payload: {
           content: draft.noteContent ?? '',
           tag: draft.noteTag,
+          attachmentMediaId,
+          attachmentMimeType: draft.attachedMedia?.mimeType,
+          attachmentName: draft.attachedMedia?.fileName,
         },
       });
     } else if (draft.type === 'checklist') {
@@ -322,11 +411,30 @@ export default function App() {
         },
       });
     } else {
+      const attachmentMediaId = draft.attachedMedia
+        ? createId('att')
+        : undefined;
+      attachmentBlob = draft.attachedMedia?.blob;
+      const dims =
+        attachmentBlob && draft.attachedMedia?.kind === 'image'
+          ? await getImageDimensions(attachmentBlob)
+          : null;
+      const adaptedHeight = dims
+        ? computeAdaptiveImageCardHeight(
+            CARD_DIMENSIONS.research.width,
+            dims.width,
+            dims.height,
+            230,
+            292,
+            580
+          )
+        : CARD_DIMENSIONS.research.height;
       card = createCardObject({
         type: 'research',
         title: draft.title,
         x: pos.x,
         y: pos.y,
+        height: adaptedHeight,
         zIndex: maxZIndex + 1,
         color: draft.color,
         isPinned: draft.isPinned,
@@ -335,11 +443,14 @@ export default function App() {
           body: draft.researchBody ?? '',
           highlights: [],
           sourceUrl: draft.researchUrl,
+          attachmentMediaId,
+          attachmentMimeType: draft.attachedMedia?.mimeType,
+          attachmentName: draft.attachedMedia?.fileName,
         },
       });
     }
 
-    await addCard(card);
+    await addCard(card, attachmentBlob);
     setActiveModal(null);
     setViewMode('wall');
     scrollWallToCard(pos.x, pos.y);
@@ -488,7 +599,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-wall-bg text-[#FAF7EB]">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-ui-bg text-ui-text">
       <TopBar
         user={user}
         syncState={syncState}
@@ -531,11 +642,12 @@ export default function App() {
           onRequestUnlock={() => setActiveModal({ kind: 'settings' })}
           loadMedia={loadCardMedia}
           onApplyStarterPack={(interests) =>
-            void handleApplyStarterPack(interests)
+            handleApplyStarterPack(interests)
           }
           onStartBlankWall={() => void dismissOnboarding()}
           onOpenCreate={() => setActiveModal({ kind: 'create' })}
           onOpenAccount={() => setActiveModal({ kind: 'account' })}
+          onDropFiles={(files) => void handleImportFiles(files)}
         />
       ) : (
         <HomeWidgetsPreview
@@ -655,6 +767,8 @@ export default function App() {
           <CardDetailModal
             card={detailCard}
             loadMedia={loadCardMedia}
+            onAttachMediaBlob={attachMediaToCard}
+            onRemoveMediaBlob={removeMediaBlob}
             onSaveCard={async (id, title, payload) => {
               await updateCard(id, (prev) => ({
                 ...prev,
