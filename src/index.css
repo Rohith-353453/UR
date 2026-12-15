@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #0b0b09;
+    color: #faf7eb;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Dark Ink Corkboard with subtle Solar Yellow dot matrix */
+.corkboard-dark {
+  background-color: #0b0b09;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(255, 221, 62, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 82% 76%, rgba(253, 211, 77, 0.05) 0%, transparent 40%),
+    radial-gradient(rgba(255, 221, 62, 0.17) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Full Poster Solar Yellow Corkboard matching the app icon canvas */
+.corkboard-solar {
+  background-color: #ffdd3e;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
+    radial-gradient(rgba(0, 0, 0, 0.22) 1.3px, transparent 1.3px);
+  background-size: 100% 100%, 24px 24px;
+}
+
+/* Tactile 3D button press helper */
+.btn-block-yellow {
+  @apply border-2 border-black bg-[#FFDD3E] text-black font-bold shadow-[3px_3px_0px_#000000] transition-all hover:bg-[#FDD34D] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+}
+
+.btn-block-dark {
+  @apply border-2 border-black bg-[#161613] text-[#FAF7EB] font-bold shadow-[3px_3px_0px_#FFDD3E] transition-all hover:bg-[#1F1F1A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none;
+}
+
+/* Subtle custom scrollbars for inner card reading */
+.thin-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 221, 62, 0.25);
+  border-radius: 9999px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 221, 62, 0.5);
+}
+
+/* Android / OriginOS safe-area helpers */
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
