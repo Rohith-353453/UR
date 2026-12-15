@@ -13,6 +13,7 @@ import {
   CreateCardSheet,
   type CreateCardDraft,
 } from './components/modals/CreateCardSheet';
+import { CustomizeNavModal } from './components/modals/CustomizeNavModal';
 import { PasteImportModal } from './components/modals/PasteImportModal';
 import { SettingsModal } from './components/modals/SettingsModal';
 import { VoiceRecorderSheet } from './components/modals/VoiceRecorderSheet';
@@ -28,15 +29,18 @@ import type {
   AnyWallCard,
   CardType,
   InterestCategory,
+  NavTabConfig,
   ToastMessage,
+  WallFilterId,
 } from './types/card';
 import {
-  CARD_DIMENSIONS,
   buildStarterPackCards,
   createCardObject,
   createId,
   findNextCardPosition,
+  getResponsiveCardDimensions,
 } from './utils/cardDefaults';
+import { loadNavTabs, saveNavTabs } from './utils/navTabs';
 import {
   compressImageToBlob,
   computeAdaptiveImageCardHeight,
@@ -51,6 +55,7 @@ type ActiveModal =
   | { kind: 'paste'; initialText: string }
   | { kind: 'settings' }
   | { kind: 'account' }
+  | { kind: 'customize-nav' }
   | { kind: 'detail'; cardId: string };
 
 export default function App() {
@@ -99,6 +104,7 @@ export default function App() {
     disableVaultAndDecryptAll,
     loadCardMedia,
     arrangeWall,
+    applyCardPositions,
     updateInterests,
     dismissOnboarding,
     setAutoEncryptNewCards,
@@ -140,7 +146,8 @@ export default function App() {
     }
   }, [wallTheme]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<CardType | 'all'>('all');
+  const [filterType, setFilterType] = useState<WallFilterId>('all');
+  const [navTabs, setNavTabs] = useState<NavTabConfig[]>(() => loadNavTabs());
   const [snapToGrid, setSnapToGrid] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
@@ -179,14 +186,21 @@ export default function App() {
     });
   }, []);
 
-  const getNextPosition = useCallback(
+  const getWallViewportWidth = useCallback(
+    () =>
+      wallScrollRef.current?.clientWidth ||
+      (typeof window !== 'undefined' ? window.innerWidth : 390),
+    []
+  );
+
+  const getNextPlacement = useCallback(
     (type: CardType) => {
-      const vw =
-        wallScrollRef.current?.clientWidth ||
-        (typeof window !== 'undefined' ? window.innerWidth : 390);
-      return findNextCardPosition(cards, CARD_DIMENSIONS[type].width, vw);
+      const vw = getWallViewportWidth();
+      const dims = getResponsiveCardDimensions(type, vw);
+      const pos = findNextCardPosition(cards, dims.width, vw);
+      return { ...pos, ...dims, isMobile: vw < 640 };
     },
-    [cards]
+    [cards, getWallViewportWidth]
   );
 
   const handleSavePhotoBlob = useCallback(
@@ -196,26 +210,25 @@ export default function App() {
       source: 'camera' | 'gallery' | 'clipboard'
     ) => {
       const mediaId = createId('photo_media');
-      const pos = getNextPosition('photo');
-      const defaultWidth = CARD_DIMENSIONS.photo.width;
+      const pos = getNextPlacement('photo');
       const dims = await getImageDimensions(blob);
       const adaptedHeight = dims
         ? computeAdaptiveImageCardHeight(
-            defaultWidth,
+            pos.width,
             dims.width,
             dims.height,
             caption ? 104 : 82,
-            190,
-            540
+            180,
+            pos.isMobile ? 410 : 540
           )
-        : CARD_DIMENSIONS.photo.height;
+        : pos.height;
 
       const card = createCardObject({
         type: 'photo',
         title: caption || 'Photo Memory',
         x: pos.x,
         y: pos.y,
-        width: defaultWidth,
+        width: pos.width,
         height: adaptedHeight,
         zIndex: maxZIndex + 1,
         isPinned: true,
@@ -229,7 +242,7 @@ export default function App() {
       scrollWallToCard(pos.x, pos.y);
       notify('Photo pinned to your wall.', 'success');
     },
-    [addCard, getNextPosition, maxZIndex, notify, scrollWallToCard]
+    [addCard, getNextPlacement, maxZIndex, notify, scrollWallToCard]
   );
 
   const handleSaveVoiceRecording = useCallback(
@@ -239,12 +252,14 @@ export default function App() {
       transcript: string
     ) => {
       const mediaId = createId('voice_media');
-      const pos = getNextPosition('voice');
+      const pos = getNextPlacement('voice');
       const card = createCardObject({
         type: 'voice',
         title,
         x: pos.x,
         y: pos.y,
+        width: pos.width,
+        height: pos.height,
         zIndex: maxZIndex + 1,
         isPinned: false,
         payload: {
@@ -258,7 +273,7 @@ export default function App() {
       scrollWallToCard(pos.x, pos.y);
       notify('Voice memo pinned to your wall.', 'success');
     },
-    [addCard, getNextPosition, maxZIndex, notify, scrollWallToCard]
+    [addCard, getNextPlacement, maxZIndex, notify, scrollWallToCard]
   );
 
   const handleClipboardCapture = useCallback(
@@ -336,7 +351,7 @@ export default function App() {
       return;
     }
 
-    const pos = getNextPosition(
+    const pos = getNextPlacement(
       draft.type === 'media' ? 'photo' : draft.type
     );
     let card: AnyWallCard;
@@ -353,19 +368,20 @@ export default function App() {
           : null;
       const adaptedHeight = dims
         ? computeAdaptiveImageCardHeight(
-            CARD_DIMENSIONS.note.width,
+            pos.width,
             dims.width,
             dims.height,
             draft.noteContent ? 175 : 120,
-            228,
-            560
+            pos.height,
+            pos.isMobile ? 420 : 560
           )
-        : CARD_DIMENSIONS.note.height;
+        : pos.height;
       card = createCardObject({
         type: 'note',
         title: draft.title,
         x: pos.x,
         y: pos.y,
+        width: pos.width,
         height: adaptedHeight,
         zIndex: maxZIndex + 1,
         color: draft.color,
@@ -384,6 +400,8 @@ export default function App() {
         title: draft.title,
         x: pos.x,
         y: pos.y,
+        width: pos.width,
+        height: pos.height,
         zIndex: maxZIndex + 1,
         color: draft.color,
         isPinned: draft.isPinned,
@@ -401,6 +419,8 @@ export default function App() {
         title: draft.title,
         x: pos.x,
         y: pos.y,
+        width: pos.width,
+        height: pos.height,
         zIndex: maxZIndex + 1,
         color: draft.color,
         isPinned: draft.isPinned,
@@ -421,19 +441,20 @@ export default function App() {
           : null;
       const adaptedHeight = dims
         ? computeAdaptiveImageCardHeight(
-            CARD_DIMENSIONS.research.width,
+            pos.width,
             dims.width,
             dims.height,
             230,
-            292,
-            580
+            pos.height,
+            pos.isMobile ? 440 : 580
           )
-        : CARD_DIMENSIONS.research.height;
+        : pos.height;
       card = createCardObject({
         type: 'research',
         title: draft.title,
         x: pos.x,
         y: pos.y,
+        width: pos.width,
         height: adaptedHeight,
         zIndex: maxZIndex + 1,
         color: draft.color,
@@ -549,13 +570,46 @@ export default function App() {
 
   const handleApplyStarterPack = async (interests: InterestCategory[]) => {
     await updateInterests(interests);
-    const vw =
-      wallScrollRef.current?.clientWidth ||
-      (typeof window !== 'undefined' ? window.innerWidth : 390);
-    const starter = buildStarterPackCards(interests, vw);
+    const starter = buildStarterPackCards(interests, getWallViewportWidth());
     await addManyCards(starter);
+    setZoom(1);
     notify('Starter wall created!', 'success');
   };
+
+  const handleTidyWall = useCallback(() => {
+    void arrangeWall(getWallViewportWidth()).then(() => {
+      setZoom(1);
+      notify('Wall arranged neatly for this screen.', 'info');
+    });
+  }, [arrangeWall, getWallViewportWidth, notify]);
+
+  const handleGoHome = useCallback(() => {
+    setActiveModal(null);
+    setViewMode('wall');
+    setFilterType('all');
+    setSearchQuery('');
+    setZoom(1);
+    window.requestAnimationFrame(() => {
+      wallScrollRef.current?.scrollTo({
+        left: 0,
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  }, []);
+
+  const handleSaveNavTabs = useCallback(
+    (nextTabs: NavTabConfig[]) => {
+      const normalized = saveNavTabs(nextTabs);
+      setNavTabs(normalized);
+      const activeTab = normalized.find((t) => t.id === filterType);
+      if (activeTab && !activeTab.visible) {
+        setFilterType('all');
+      }
+      notify('Navbar tabs updated.', 'success');
+    },
+    [filterType, notify]
+  );
 
   const filteredCards = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -607,6 +661,9 @@ export default function App() {
         onSearchChange={setSearchQuery}
         filterType={filterType}
         onFilterTypeChange={setFilterType}
+        navTabs={navTabs}
+        onGoHome={handleGoHome}
+        onOpenCustomizeNav={() => setActiveModal({ kind: 'customize-nav' })}
         onOpenAccount={() => setActiveModal({ kind: 'account' })}
         onOpenSettings={() => setActiveModal({ kind: 'settings' })}
       />
@@ -618,12 +675,14 @@ export default function App() {
           isLoading={isLoading}
           snapToGrid={snapToGrid}
           zoom={zoom}
+          onZoomChange={setZoom}
           wallTheme={wallTheme}
           user={user}
           onboardingDismissed={Boolean(vaultSettings.onboardingDismissed)}
           selectedInterests={vaultSettings.selectedInterests}
           scrollContainerRef={wallScrollRef}
           onMoveCard={(id, x, y) => void moveCard(id, x, y)}
+          onApplyCardPositions={(positions) => void applyCardPositions(positions)}
           onResizeCard={(id, w, h) => void resizeCard(id, w, h)}
           onFocusCard={(id) => void bringToFront(id)}
           onTogglePin={(id) => void handleTogglePin(id)}
@@ -708,7 +767,7 @@ export default function App() {
             initialText={activeModal.initialText}
             onClose={() => setActiveModal(null)}
             onImport={async (opts) => {
-              const pos = getNextPosition(opts.type);
+              const pos = getNextPlacement(opts.type);
               let card: AnyWallCard;
               if (opts.type === 'checklist') {
                 card = createCardObject({
@@ -716,6 +775,8 @@ export default function App() {
                   title: opts.title,
                   x: pos.x,
                   y: pos.y,
+                  width: pos.width,
+                  height: pos.height,
                   zIndex: maxZIndex + 1,
                   isPinned: opts.isPinned,
                   payload: {
@@ -732,6 +793,8 @@ export default function App() {
                   title: opts.title,
                   x: pos.x,
                   y: pos.y,
+                  width: pos.width,
+                  height: pos.height,
                   zIndex: maxZIndex + 1,
                   isPinned: opts.isPinned,
                   payload: {
@@ -744,6 +807,8 @@ export default function App() {
                   title: opts.title,
                   x: pos.x,
                   y: pos.y,
+                  width: pos.width,
+                  height: pos.height,
                   zIndex: maxZIndex + 1,
                   isPinned: opts.isPinned,
                   payload: {
@@ -795,13 +860,7 @@ export default function App() {
             isInstalledPWA={isInstalled}
             onClose={() => setActiveModal(null)}
             onChangeWallTheme={changeWallTheme}
-            onTidyWall={() => {
-              const vw =
-                wallScrollRef.current?.clientWidth || window.innerWidth || 390;
-              void arrangeWall(vw).then(() =>
-                notify('Wall arranged neatly.', 'info')
-              );
-            }}
+            onTidyWall={handleTidyWall}
             onToggleSnap={() => setSnapToGrid((s) => !s)}
             onZoomChange={setZoom}
             onOpenWidgetsPreview={() => setViewMode('widgets')}
@@ -825,16 +884,29 @@ export default function App() {
         {activeModal?.kind === 'account' && (
           <AccountModal
             user={user}
+            wallTheme={wallTheme}
             isSupabaseConfigured={isSupabaseConfigured}
             syncState={syncState}
             totalCards={cards.length}
             onClose={() => setActiveModal(null)}
+            onChangeWallTheme={changeWallTheme}
+            onOpenSettings={() => setActiveModal({ kind: 'settings' })}
+            onOpenCustomizeNav={() => setActiveModal({ kind: 'customize-nav' })}
+            onOpenWidgetsPreview={() => setViewMode('widgets')}
+            onTidyWall={handleTidyWall}
             onSignInWithGoogle={signInWithGoogle}
             onSignInWithEmail={signInWithEmail}
             onSignUpWithEmail={signUpWithEmail}
             onSignOut={signOut}
             onSyncNow={syncNow}
             onNotify={notify}
+          />
+        )}
+        {activeModal?.kind === 'customize-nav' && (
+          <CustomizeNavModal
+            tabs={navTabs}
+            onSave={handleSaveNavTabs}
+            onClose={() => setActiveModal(null)}
           />
         )}
       </AnimatePresence>

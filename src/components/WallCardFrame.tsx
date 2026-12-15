@@ -33,6 +33,7 @@ interface WallCardFrameProps {
   card: AnyWallCard;
   snapToGrid: boolean;
   wallTheme: WallThemeMode;
+  isOverviewMode?: boolean;
   onMove: (id: string, x: number, y: number) => void;
   onResize: (id: string, width: number, height: number) => void;
   onFocus: (id: string) => void;
@@ -80,6 +81,7 @@ export function WallCardFrame({
   card,
   snapToGrid,
   wallTheme,
+  isOverviewMode = false,
   onMove,
   onResize,
   onFocus,
@@ -190,7 +192,7 @@ export function WallCardFrame({
     const onPointerMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      latestW = Math.max(230, Math.min(580, startW + dx));
+      latestW = Math.max(220, Math.min(580, startW + dx));
       latestH = Math.max(150, Math.min(720, startH + dy));
       setSize({ width: latestW, height: latestH });
     };
@@ -233,7 +235,7 @@ export function WallCardFrame({
   return (
     <motion.article
       layout={false}
-      drag={!card.isPositionLocked}
+      drag={!card.isPositionLocked && !isOverviewMode}
       dragListener={false}
       dragControls={dragControls}
       dragMomentum={false}
@@ -257,18 +259,18 @@ export function WallCardFrame({
       <header
         onPointerDown={(e) => {
           onFocus(card.id);
-          if (!card.isPositionLocked) {
+          if (!card.isPositionLocked && !isOverviewMode) {
             dragControls.start(e);
           }
         }}
-        style={{ touchAction: card.isPositionLocked ? 'auto' : 'none' }}
-        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 select-none ${
+        style={{ touchAction: card.isPositionLocked || isOverviewMode ? 'auto' : 'none' }}
+        className={`flex items-center justify-between gap-1.5 px-2.5 py-2 select-none sm:gap-2 sm:px-3.5 sm:py-2.5 ${
           isPinnedHeader
             ? 'border-b-2 border-black bg-[#FFDD3E]'
             : 'border-b border-ui-border bg-ui-header'
-        } ${card.isPositionLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}`}
+        } ${card.isPositionLocked || isOverviewMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}`}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
           <GripHorizontal
             className={`h-3.5 w-3.5 shrink-0 ${
               isPinnedHeader ? 'text-black/50' : 'text-ui-subtle'
@@ -293,7 +295,7 @@ export function WallCardFrame({
 
         {/* Quiet Quick Controls */}
         <div
-          className="flex shrink-0 items-center gap-0.5 opacity-90 sm:opacity-70 sm:group-hover:opacity-100 transition-opacity"
+          className="flex shrink-0 items-center gap-0.5 opacity-95 sm:opacity-70 sm:group-hover:opacity-100 transition-opacity"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <button
@@ -301,11 +303,11 @@ export function WallCardFrame({
             onClick={() => onTogglePin(card.id)}
             title={card.isPinned ? 'Unpin from Home Widgets' : 'Pin to Home Widgets'}
             aria-label={card.isPinned ? 'Unpin card' : 'Pin card'}
-            className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+            className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors sm:h-7 sm:w-7 ${
               card.isPinned ? 'bg-black text-[#FFDD3E]' : actionBtnClass
             }`}
           >
-            <Pin className={`h-3.5 w-3.5 ${card.isPinned ? 'fill-current' : ''}`} />
+            <Pin className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${card.isPinned ? 'fill-current' : ''}`} />
           </button>
 
           <button
@@ -319,7 +321,7 @@ export function WallCardFrame({
             aria-label={
               card.isPositionLocked ? 'Unlock position' : 'Lock position'
             }
-            className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+            className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors sm:h-7 sm:w-7 ${
               card.isPositionLocked
                 ? isPinnedHeader
                   ? 'bg-black text-[#FFDD3E]'
@@ -328,9 +330,9 @@ export function WallCardFrame({
             }`}
           >
             {card.isPositionLocked ? (
-              <Lock className="h-3.5 w-3.5" />
+              <Lock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             ) : (
-              <Unlock className="h-3.5 w-3.5" />
+              <Unlock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             )}
           </button>
 
@@ -344,7 +346,7 @@ export function WallCardFrame({
                   : 'Encrypt this card locally'
               }
               aria-label={card.isEncrypted ? 'Remove encryption' : 'Encrypt card'}
-              className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+              className={`flex h-6 w-6 items-center justify-center rounded-lg transition-colors sm:h-7 sm:w-7 ${
                 card.isEncrypted
                   ? isPinnedHeader
                     ? 'bg-black text-[#FFDD3E]'
@@ -353,9 +355,9 @@ export function WallCardFrame({
               }`}
             >
               {card.isEncrypted ? (
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               ) : (
-                <Shield className="h-3.5 w-3.5" />
+                <Shield className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               )}
             </button>
           )}
@@ -371,7 +373,7 @@ export function WallCardFrame({
             }}
             title={confirmDelete ? 'Tap again to delete' : 'Delete card'}
             aria-label="Delete card"
-            className={`flex h-7 items-center justify-center rounded-lg px-1.5 transition-colors ${
+            className={`flex h-6 items-center justify-center rounded-lg px-1 transition-colors sm:h-7 sm:px-1.5 ${
               confirmDelete
                 ? 'bg-[#FF7849] text-black text-[10px] font-black'
                 : actionBtnClass
@@ -380,14 +382,14 @@ export function WallCardFrame({
             {confirmDelete ? (
               <span>DELETE?</span>
             ) : (
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             )}
           </button>
         </div>
       </header>
 
       {/* Card Body */}
-      <div className="relative flex-1 overflow-hidden p-3.5">
+      <div className="relative flex-1 overflow-hidden p-2.5 sm:p-3.5">
         {card.isLockedView ? (
           <LockedCardContent
             type={card.type}
@@ -434,12 +436,22 @@ export function WallCardFrame({
       </div>
 
       {/* Subtle Footer + Corner Resize Grip */}
-      <div className="flex items-center justify-between border-t border-ui-border bg-ui-footer px-3.5 py-1.5 font-mono text-[10px] text-ui-subtle">
+      <div className="flex items-center justify-between border-t border-ui-border bg-ui-footer px-2.5 py-1 font-mono text-[10px] text-ui-subtle sm:px-3.5 sm:py-1.5">
         <span>{formatRelativeTime(card.updatedAt)}</span>
         <span className="pr-5 text-ui-muted">
           {card.isEncrypted ? 'AES-256' : card.syncStatus === 'synced' ? 'Synced' : 'Local'}
         </span>
       </div>
+
+      {/* Overview Mode: tap card to open complete view */}
+      {isOverviewMode && (
+        <button
+          type="button"
+          onClick={() => onOpenDetail(card)}
+          aria-label={`Open ${card.title}`}
+          className="absolute inset-0 z-20 cursor-pointer bg-transparent"
+        />
+      )}
 
       {/* Touch-friendly Resize Handle */}
       <div

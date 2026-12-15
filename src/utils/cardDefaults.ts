@@ -24,6 +24,34 @@ export const CARD_DIMENSIONS: Record<CardType, { width: number; height: number }
   research: { width: 328, height: 292 },
 };
 
+const MOBILE_CARD_HEIGHTS: Record<CardType, number> = {
+  note: 196,
+  checklist: 236,
+  streak: 196,
+  photo: 244,
+  voice: 176,
+  research: 244,
+};
+
+/**
+ * Returns viewport-appropriate card dimensions: full spacious cards on computer,
+ * balanced non-overflowing proportions on mobile screens (< 640px).
+ */
+export function getResponsiveCardDimensions(
+  type: CardType,
+  viewportWidth: number
+): { width: number; height: number } {
+  const desktop = CARD_DIMENSIONS[type];
+  if (viewportWidth >= 640) {
+    return desktop;
+  }
+  const mobileWidth = Math.min(324, Math.max(256, viewportWidth - 36));
+  return {
+    width: mobileWidth,
+    height: MOBILE_CARD_HEIGHTS[type],
+  };
+}
+
 export const DEFAULT_CARD_COLORS: Record<CardType, CardColor> = {
   note: 'amber',
   checklist: 'emerald',
@@ -76,8 +104,9 @@ export function findNextCardPosition(
   cardWidth: number,
   viewportWidth: number
 ): { x: number; y: number } {
-  const padding = 20;
-  const gap = 18;
+  const isMobile = viewportWidth < 640;
+  const padding = isMobile ? Math.max(14, Math.round((viewportWidth - cardWidth) / 2)) : 20;
+  const gap = isMobile ? 14 : 18;
   const cols = viewportWidth >= 980 ? 3 : viewportWidth >= 660 ? 2 : 1;
 
   if (existingCards.length === 0) {
@@ -113,11 +142,18 @@ export function findNextCardPosition(
 export function computeAutoArrangePositions(
   cards: AnyWallCard[],
   viewportWidth: number
-): Array<{ id: string; x: number; y: number }> {
-  const padding = 20;
-  const gap = 18;
+): Array<{ id: string; x: number; y: number; width?: number }> {
+  const isMobile = viewportWidth < 640;
+  const gap = isMobile ? 14 : 18;
   const cols = viewportWidth >= 1020 ? 3 : viewportWidth >= 680 ? 2 : 1;
-  const colWidth = cols === 1 ? Math.min(340, Math.max(280, viewportWidth - 40)) : 322;
+  const colWidth = isMobile
+    ? Math.min(324, Math.max(256, viewportWidth - 36))
+    : cols === 1
+    ? Math.min(340, Math.max(280, viewportWidth - 40))
+    : 322;
+  const padding = isMobile
+    ? Math.max(14, Math.round((viewportWidth - colWidth) / 2))
+    : 20;
   const colHeights = new Array<number>(cols).fill(padding);
 
   const sorted = [...cards].sort((a, b) => {
@@ -133,7 +169,9 @@ export function computeAutoArrangePositions(
     const x = padding + minCol * (colWidth + gap);
     const y = colHeights[minCol];
     colHeights[minCol] = y + card.height + gap;
-    return { id: card.id, x, y };
+    return isMobile
+      ? { id: card.id, x, y, width: colWidth }
+      : { id: card.id, x, y };
   });
 }
 
@@ -244,7 +282,7 @@ export function buildStarterPackCards(
     isPinned: boolean,
     color?: CardColor
   ) => {
-    const dims = CARD_DIMENSIONS[type];
+    const dims = getResponsiveCardDimensions(type, viewportWidth);
     const pos = findNextCardPosition(cards, dims.width, viewportWidth);
     cards.push(
       createCardObject({
@@ -253,6 +291,8 @@ export function buildStarterPackCards(
         payload,
         x: pos.x,
         y: pos.y,
+        width: dims.width,
+        height: dims.height,
         zIndex: cards.length + 1,
         isPinned,
         color,

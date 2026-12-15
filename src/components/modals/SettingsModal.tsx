@@ -249,7 +249,7 @@ export function SettingsModal({
                 <div className="flex items-center rounded-full border border-ui-border-strong bg-ui-card px-1.5">
                   <button
                     type="button"
-                    onClick={() => onZoomChange(Math.max(0.65, +(zoom - 0.1).toFixed(2)))}
+                    onClick={() => onZoomChange(Math.max(0.3, +(zoom - 0.1).toFixed(2)))}
                     aria-label="Zoom out"
                     className="p-2 text-ui-muted hover:text-ui-text"
                   >

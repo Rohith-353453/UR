@@ -6,6 +6,14 @@ export type CardType =
   | 'voice'
   | 'research';
 
+export type WallFilterId = CardType | 'all';
+
+export interface NavTabConfig {
+  id: WallFilterId;
+  label: string;
+  visible: boolean;
+}
+
 export type CardColor =
   | 'slate'
   | 'indigo'

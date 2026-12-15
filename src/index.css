@@ -179,6 +179,16 @@
   background: rgba(255, 221, 62, 0.7);
 }
 
+/* Hide scrollbars cleanly on touch-scrollable pill strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Android / OriginOS safe-area helpers */
 .pb-safe {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));

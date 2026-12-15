@@ -30,7 +30,7 @@ export function BottomCaptureDock({
       <nav
         aria-label="Quick capture dock"
         data-glass-host=""
-        className={`pointer-events-auto flex items-center gap-1.5 rounded-full border-2 p-1.5 ${
+        className={`pointer-events-auto flex max-w-full items-center gap-1 rounded-full border-2 p-1 sm:gap-1.5 sm:p-1.5 ${
           isSolar
             ? 'border-black bg-[#141411] shadow-[5px_5px_0px_#000000]'
             : isLight
@@ -43,9 +43,9 @@ export function BottomCaptureDock({
         <button
           type="button"
           onClick={onOpenCreate}
-          className="btn-block-yellow flex h-11 items-center gap-1.5 rounded-full px-5 text-xs"
+          className="btn-block-yellow flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[11px] sm:h-11 sm:px-5 sm:text-xs"
         >
-          <Plus className="h-4 w-4 stroke-[2.75]" />
+          <Plus className="h-3.5 w-3.5 shrink-0 stroke-[2.75] sm:h-4 sm:w-4" />
           <span>New Card</span>
         </button>
 
@@ -67,13 +67,13 @@ export function BottomCaptureDock({
               type="button"
               onClick={item.onClick}
               aria-label={item.aria}
-              className={`flex h-11 w-12 flex-col items-center justify-center rounded-full transition active:scale-95 ${
+              className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full transition active:scale-95 sm:h-11 sm:w-12 ${
                 isLight
                   ? 'text-[#181814] hover:bg-[#F3F0E6] hover:text-black'
                   : 'text-zinc-300 hover:bg-[#22221B] hover:text-[#FFDD3E]'
               }`}
             >
-              <Icon className="h-[18px] w-[18px]" />
+              <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
               <span className="mt-0.5 text-[9px] font-bold">{item.label}</span>
             </button>
           );

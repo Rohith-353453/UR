@@ -1,5 +1,10 @@
-import { Search, SlidersHorizontal, User, X } from 'lucide-react';
-import type { AuthUser, CardType, SyncState } from '../types/card';
+import { Pencil, Search, Settings, User, X } from 'lucide-react';
+import type {
+  AuthUser,
+  NavTabConfig,
+  SyncState,
+  WallFilterId,
+} from '../types/card';
 import { GlassPillTabs } from './common/GlassPillTabs';
 import { GlassLayer, GlassStyles } from './liquid-glass';
 
@@ -10,21 +15,14 @@ interface TopBarProps {
   syncState: SyncState;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  filterType: CardType | 'all';
-  onFilterTypeChange: (t: CardType | 'all') => void;
+  filterType: WallFilterId;
+  onFilterTypeChange: (t: WallFilterId) => void;
+  navTabs: NavTabConfig[];
+  onGoHome: () => void;
+  onOpenCustomizeNav: () => void;
   onOpenAccount: () => void;
   onOpenSettings: () => void;
 }
-
-const FILTER_OPTIONS: Array<{ value: CardType | 'all'; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'research', label: 'Research' },
-  { value: 'note', label: 'Notes' },
-  { value: 'checklist', label: 'Checklists' },
-  { value: 'streak', label: 'Streaks' },
-  { value: 'photo', label: 'Photos' },
-  { value: 'voice', label: 'Voice' },
-];
 
 export function TopBar({
   user,
@@ -33,9 +31,15 @@ export function TopBar({
   onSearchChange,
   filterType,
   onFilterTypeChange,
+  navTabs,
+  onGoHome,
+  onOpenCustomizeNav,
   onOpenAccount,
   onOpenSettings,
 }: TopBarProps) {
+  const visibleTabs = navTabs
+    .filter((t) => t.visible)
+    .map((t) => ({ value: t.id, label: t.label }));
   const initials = user?.displayName
     ? user.displayName
         .split(' ')
@@ -59,9 +63,15 @@ export function TopBar({
       <div className="mx-auto flex max-w-7xl flex-col gap-2.5">
         {/* Row 1: Left Brand | Center Search Capsule | Right 2 Pill Capsules */}
         <div className="flex items-center justify-between gap-3">
-          {/* Left: UR Logo + small "Your Space" wordmark */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            <div className="h-9 w-9 overflow-hidden rounded-xl border-2 border-black bg-[#FFDD3E] shadow-[2px_2px_0px_#000]">
+          {/* Left: Clickable UR Logo + "Your Space" -> returns to Home Wall */}
+          <button
+            type="button"
+            onClick={onGoHome}
+            aria-label="Return to Home Wall"
+            title="Home Wall"
+            className="group flex shrink-0 items-center gap-2.5 rounded-full pr-2 text-left transition active:scale-95"
+          >
+            <div className="h-9 w-9 overflow-hidden rounded-xl border-2 border-black bg-[#FFDD3E] shadow-[2px_2px_0px_#000] transition-transform group-hover:scale-105">
               <img
                 src="/brand-icon.png"
                 alt="Your Space UR Logo"
@@ -71,7 +81,7 @@ export function TopBar({
             <span className="text-sm font-black tracking-tight text-ui-text">
               Your Space
             </span>
-          </div>
+          </button>
 
           {/* Center Search Capsule (desktop) */}
           <div className="relative hidden max-w-md flex-1 md:block">
@@ -95,14 +105,18 @@ export function TopBar({
             )}
           </div>
 
-          {/* Right Side: Strictly 2 Liquid-Glass Pill Capsules */}
+          {/* Right Side: Unified Account Hub Pill + Desktop-Only Gear Icon */}
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               data-glass-host=""
               onClick={onOpenAccount}
-              aria-label={user ? `Account: ${user.displayName}` : 'Sign in or Account'}
-              className="flex h-9 items-center gap-2 rounded-full border border-ui-border-strong bg-ui-card px-3 text-xs font-semibold text-ui-text transition hover:border-black active:scale-95"
+              aria-label={
+                user
+                  ? `Account & menu: ${user.displayName}`
+                  : 'Account, Settings & Menu'
+              }
+              className="flex h-9 items-center gap-2 rounded-full border border-ui-border-strong bg-ui-card px-2.5 pr-3 text-xs font-semibold text-ui-text transition hover:border-black active:scale-95 sm:px-3"
             >
               <GlassLayer material="tinted" pull={false} />
               <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ui-elevated text-[10px] font-black text-ui-text">
@@ -122,8 +136,8 @@ export function TopBar({
                   className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-ui-card ${syncDotClass}`}
                 />
               </span>
-              <span className="hidden max-w-[110px] truncate sm:inline">
-                {user ? user.displayName : 'Guest'}
+              <span className="max-w-[92px] truncate text-[11px] font-bold sm:max-w-[120px] sm:text-xs">
+                {user ? user.displayName : 'Account'}
               </span>
             </button>
 
@@ -132,11 +146,11 @@ export function TopBar({
               data-glass-host=""
               onClick={onOpenSettings}
               aria-label="Open Settings"
-              className="flex h-9 items-center gap-1.5 rounded-full border-2 border-black bg-[#FFDD3E] px-4 text-xs font-black text-black shadow-[2px_2px_0px_#000] transition hover:bg-[#FDD34D]"
+              title="Settings"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-black bg-[#FFDD3E] text-black shadow-[2px_2px_0px_#000] transition hover:bg-[#FDD34D] active:scale-95 sm:inline-flex"
             >
               <GlassLayer material="tinted" />
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Settings</span>
+              <Settings className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -163,15 +177,30 @@ export function TopBar({
           )}
         </div>
 
-        {/* Traveling Liquid-Glass Lens Pill Filter Bar */}
-        <div className="thin-scrollbar flex items-center overflow-x-auto pb-0.5">
+        {/* Horizontally Sliding Pill Navbar + Customize Button */}
+        <div className="flex items-center gap-2 pb-0.5">
           <GlassPillTabs
+            scrollable
             ariaLabel="Filter cards by type"
-            options={FILTER_OPTIONS}
+            options={visibleTabs}
             value={filterType}
             onChange={onFilterTypeChange}
             size="sm"
+            className="min-w-0 flex-1 sm:flex-initial"
           />
+
+          <button
+            type="button"
+            onClick={onOpenCustomizeNav}
+            aria-label="Customize navbar tabs"
+            title="Edit, rename & reorder navbar tabs"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ui-border-strong bg-ui-inset text-ui-muted transition hover:border-black hover:bg-[#FFDD3E] hover:text-black active:scale-95 sm:w-auto sm:gap-1.5 sm:px-3"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            <span className="hidden text-[11px] font-bold sm:inline">
+              Edit Tabs
+            </span>
+          </button>
         </div>
       </div>
     </header>

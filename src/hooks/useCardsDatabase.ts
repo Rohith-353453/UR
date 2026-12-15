@@ -71,6 +71,9 @@ export interface UseCardsDatabaseReturn {
   disableVaultAndDecryptAll: () => Promise<void>;
   loadCardMedia: (mediaId: string) => Promise<Blob | null>;
   arrangeWall: (viewportWidth: number) => Promise<void>;
+  applyCardPositions: (
+    positions: Array<{ id: string; x: number; y: number; width?: number }>
+  ) => Promise<void>;
   updateInterests: (interests: InterestCategory[]) => Promise<void>;
   dismissOnboarding: () => Promise<void>;
   setAutoEncryptNewCards: (enabled: boolean) => Promise<void>;
@@ -548,22 +551,35 @@ export function useCardsDatabase({
     [userId, isOnline, cards]
   );
 
-  const arrangeWall = useCallback(
-    async (viewportWidth: number) => {
-      const positions = computeAutoArrangePositions(cards, viewportWidth);
+  const applyCardPositions = useCallback(
+    async (
+      positions: Array<{ id: string; x: number; y: number; width?: number }>
+    ) => {
       const now = Date.now();
       await db.transaction('rw', db.cards, async () => {
         for (const p of positions) {
-          await db.cards.update(p.id, {
+          const patch: Partial<StoredWallCardRecord> = {
             x: p.x,
             y: p.y,
             updatedAt: now,
             syncStatus: 'pending',
-          });
+          };
+          if (p.width !== undefined) {
+            patch.width = p.width;
+          }
+          await db.cards.update(p.id, patch);
         }
       });
     },
-    [cards]
+    []
+  );
+
+  const arrangeWall = useCallback(
+    async (viewportWidth: number) => {
+      const positions = computeAutoArrangePositions(cards, viewportWidth);
+      await applyCardPositions(positions);
+    },
+    [applyCardPositions, cards]
   );
 
   const updateInterests = useCallback(async (interests: InterestCategory[]) => {
@@ -650,6 +666,7 @@ export function useCardsDatabase({
     disableVaultAndDecryptAll,
     loadCardMedia,
     arrangeWall,
+    applyCardPositions,
     updateInterests,
     dismissOnboarding,
     setAutoEncryptNewCards,

@@ -64,13 +64,19 @@ export function HomeWidgetsPreview({
 
         <div className="rounded-2xl border border-ui-border-strong bg-ui-card p-5 shadow-[5px_5px_0px_#000]">
           <div className="flex items-center gap-3.5">
-            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 border-black bg-[#FFDD3E]">
+            <button
+              type="button"
+              onClick={onSwitchToWall}
+              aria-label="Return to Home Wall"
+              title="Back to Home Wall"
+              className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 border-black bg-[#FFDD3E] transition hover:scale-105 active:scale-95"
+            >
               <img
                 src="/brand-icon.png"
                 alt="Your Space"
                 className="h-full w-full object-cover"
               />
-            </div>
+            </button>
             <div>
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#D9B418]">
                 <Smartphone className="h-3.5 w-3.5" />
