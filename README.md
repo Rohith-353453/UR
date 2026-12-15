@@ -1,4 +1,4 @@
-# Your Space (MySpace)
+# UR Space
 
 **Your phone, finally organized around you.**
 
